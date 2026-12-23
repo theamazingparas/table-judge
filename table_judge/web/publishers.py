@@ -256,7 +256,8 @@ async def _publisher_view(user: auth.User, session_token: str | None) -> None:
             async def review(markdown: str) -> str:  # the publisher checks the model's Markdown first
                 started["convert"] = None
                 steps["convert"]["detail"].set_text("Waiting for you to check the Markdown")
-                with ui.dialog().props("persistent maximized") as dialog, ui.card().classes("w-full"):
+                # The upload handler runs as a background task with no current slot, so name the page's container.
+                with progress_panel, ui.dialog().props("persistent maximized") as dialog, ui.card().classes("w-full"):
                     ui.label("Check the Markdown").classes("text-lg font-bold")
                     ui.label(
                         "Fix anything the conversion got wrong. Keep the <!-- page: N --> lines: "
@@ -266,7 +267,8 @@ async def _publisher_view(user: auth.User, session_token: str | None) -> None:
                     ui.button("Continue", on_click=lambda: dialog.submit(editor.value)).classes("self-end")
                 return await dialog or markdown
 
-            timer = ui.timer(1.0, tick)
+            with progress_panel:
+                timer = ui.timer(1.0, tick)
             data = await e.file.read()
             outcome = await ingest_pdf(data, name, game_name, current, on_progress=on_progress, review=review)
         except (IngestionError, ConfigError, StorageError, DatabaseConfigError) as err:
