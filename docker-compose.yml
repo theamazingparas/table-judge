@@ -1,0 +1,111 @@
+# Runs TableJudge locally, with its own database and file storage:
+#   docker compose up --build      then open http://localhost:8000
+# Set OPENAI_API_KEY in .env first. Supabase is for production only: the database and storage
+# settings below always replace any Supabase values in .env.
+#
+# The passwords and keys here are for local development only. Don't deploy this file.
+name: table-judge
+
+x-app: &app
+  build: .
+  image: table-judge
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    SUPABASE_DB_URL: postgresql://postgres:postgres@db:5432/tablejudge
+    SUPABASE_URL: ""
+    STORAGE_API_URL: http://storage:5000
+    SUPABASE_SECRET_KEY: &service-key eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoidGFibGUtanVkZ2UtbG9jYWwiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0.bkEtLKQy9rAUp9wxvgeP6GhWaR2tWO_F4jRzJpwNVOs
+    SUPABASE_STORAGE_BUCKET: rulebooks
+    AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:-local-development-only-auth-secret-key}
+    CHAINLIT_AUTH_SECRET: ${CHAINLIT_AUTH_SECRET:-local-development-only-chainlit-secret}
+
+services:
+  app:
+    <<: *app
+    command: uvicorn table_judge.web.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    # With "docker compose up --build --watch", edits reach the running app.
+    develop:
+      watch:
+        - action: rebuild
+          path: uv.lock
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - .venv/
+            - .files/
+
+  # Creates the tables and the storage bucket, adds the built-in game, then exits. Safe to run on
+  # every start.
+  setup:
+    <<: *app
+    command: sh -c "python scripts/setup_db.py && python scripts/setup_storage.py && python scripts/seed_ludo.py"
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "127.0.0.1:${DB_PORT:-54329}:5432"  # this computer only; the tests use it
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tablejudge
+    configs:
+      # The storage server keeps its own tables in a separate database.
+      - source: create-storage-db
+        target: /docker-entrypoint-initdb.d/storage.sql
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup Postgres only listens on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d storage"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Supabase's own Storage server, the same API as in production, keeping files in a volume.
+  storage:
+    image: supabase/storage-api:v1.98.7
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/storage
+      DB_INSTALL_ROLES: "true"
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InRhYmxlLWp1ZGdlLWxvY2FsIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9.qcJJxb3U7mNOWTQWhEhhFkBgU57FmX2pAQKjSxTVfpc
+      SERVICE_KEY: *service-key
+      AUTH_JWT_SECRET: local-development-only-jwt-secret-0123456789
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: local
+      TENANT_ID: local
+      REGION: local
+      FILE_SIZE_LIMIT: "52428800"
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+configs:
+  create-storage-db:
+    content: create database storage;
+
+volumes:
+  db-data:
+  storage-data:

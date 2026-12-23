@@ -1,0 +1,21 @@
+# Secrets and local data: never in an image
+.env
+.env.*
+.files/
+
+# Not needed to run the app
+.git/
+.gitignore
+.venv/
+**/__pycache__/
+.nicegui/
+.vscode/
+tests/
+evals/
+.deepeval/
+.idea/
+.DS_Store
+.dockerignore
+Dockerfile
+docker-compose.yml
+render.yaml

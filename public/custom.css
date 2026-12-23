@@ -1,0 +1,27 @@
+/* TableJudge styling on top of Chainlit's UI (custom_css in .chainlit/config.toml). */
+
+/* "Built with Chainlit" line below the message box. */
+.watermark {
+  display: none !important;
+}
+
+/* Phones: the header's links don't shrink, so they pushed the whole page wider than the
+   screen. Keep the words, drop the icons, and tighten the spacing. */
+@media (max-width: 480px) {
+  #header {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #header button:has(> a) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  #header button > a > img {
+    display: none;
+  }
+}
+
+/* Thumbs up/down, which Chainlit adds once chats are saved. We don't use feedback. */
+button:has(> svg):is([class*="positive-feedback"], [class*="negative-feedback"]) {
+  display: none;
+}

@@ -1,0 +1,18 @@
+# Websites that "Where can I buy ...?" may link to. The same list is used for every game.
+#
+# One address per line, for example:
+#   https://www.example.com
+#
+# - Only the address: no page after it. "https://www.example.com" also covers its other
+#   subdomains, such as shop.example.com.
+# - Lines starting with # are ignored. A line that isn't a valid address is skipped, with a
+#   message in the app's log.
+# - Restart the app after changing this file. With Docker: docker compose up --build
+# - With no addresses here, buying links are turned off.
+
+https://boardway.in
+https://boredgamecompany.com
+https://www.boardgamesindia.com
+https://www.gameistry.in
+https://shopbefikar.com
+https://www.nowboarding.co.in

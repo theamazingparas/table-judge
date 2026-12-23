@@ -1,0 +1,60 @@
+# Render Blueprint: in Render, New -> Blueprint, then pick this repo (see README, "Deploy on Render").
+# Settings are described in .env.example. Render asks for each "sync: false" value when the
+# Blueprint is created; change them later under the service's Environment tab.
+services:
+  - type: web
+    name: table-judge
+    runtime: docker
+    plan: free
+    region: frankfurt  # close to the Supabase project (eu-west-1). Can't be changed later.
+    healthCheckPath: /healthz
+    # The Dockerfile's command sets up the tables, bucket and Ludo on every start (the free plan
+    # has no pre-deploy step), then starts the app. If setup fails, the previous version keeps running.
+    envVars:
+      - key: PORT
+        value: "8000"
+      # Only Render's proxy can reach the app; trusting it lets the app see HTTPS.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: CHAINLIT_AUTH_SECRET
+        generateValue: true
+      - key: SUPERUSER_PASSWORD
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://openrouter.ai/api/v1
+      - key: OPENAI_MODEL
+        value: openai/gpt-6-luna
+      - key: INGEST_VISION_MODEL
+        value: openai/gpt-5
+      - key: EMBEDDING_MODEL
+        value: openai/text-embedding-3-small
+      - key: SUPABASE_DB_URL  # the session pooler URI
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: rulebooks
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_AGENT_ID
+        sync: false
+      - key: LANGSMITH_INGESTION_AGENT_ID
+        sync: false
+      - key: LANGSMITH_AGENT_ENVIRONMENT
+        value: production
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_TRACES_SAMPLE_RATE
+        value: "1"
+      - key: LOG_LEVEL
+        value: INFO

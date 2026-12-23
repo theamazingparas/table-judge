@@ -1,0 +1,39 @@
+[project]
+name = "table-judge"
+version = "0.1.0"
+description = "Board game rules assistant with answers cited from publisher rulebooks"
+requires-python = ">=3.13"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.31.0",
+    # Pinned: schema.sql creates the tables this version expects. Check them on upgrades.
+    "chainlit==2.12.0",
+    "itsdangerous>=2.2.0",
+    "langchain>=1.7.0",
+    "langchain-openai>=1.8.11",
+    "langchain-tavily>=0.2.18",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph-checkpoint-postgres>=3.3.0",
+    "langsmith>=0.18.0",
+    "nicegui>=4.2.0",
+    "pgvector>=0.5.1",
+    "pillow>=13.0.0",
+    "psycopg-pool>=3.3.4",
+    "psycopg[binary]>=3.3.10",
+    "pypdfium2>=5.15.2",
+    "python-dotenv>=1.2.4",
+    "sentry-sdk>=3.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"

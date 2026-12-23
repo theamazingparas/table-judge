@@ -1,0 +1,44 @@
+# ingestion evals: a pdf, and the facts that must be in what ingestion makes of it
+# (the sections the app would save and search). a check passes only if every fact is found.
+#   name:  the check's name
+#   pdf:   the file, from the project folder. each pdf is converted once per run.
+#   facts: one fact per line, in plain words
+
+- name: ludo-core-rules
+  pdf: seed_data/ludo.pdf
+  facts:
+    - Two, three or four people can play, without partnerships.
+    - The player with the highest roll begins the game.
+    - Turns pass in a clockwise direction.
+    - A player must roll a six to enter a token into play from the yard.
+    - A token that lands on an opponent's token sends that token back to its home point.
+    - If the third roll in a turn is also a six, the player may not move and the turn passes to the next player.
+    - An exact roll is needed to land on the finish square.
+    - The first player to bring all their tokens to the finish wins.
+
+- name: ludo-facts-and-notes
+  pdf: seed_data/ludo.pdf
+  facts:
+    - Playing time is under 90 minutes.
+    - The age range is 5 and over.
+    - Ludo was marketed in England in 1896 by Alfred Coller.
+    - The patent number is 14636.
+    - Tokens were originally flat bone discs.
+
+- name: ludo-regional-variants
+  pdf: seed_data/ludo.pdf
+  facts:
+    - In Denmark, the board has eight spaces marked with a globe and eight with a star.
+    - In Vietnam, a one is given equal status to a six.
+    - The Latvian version is called Riču-Raču and has seven home spaces.
+    - In India, Ludo is often played with two dice, and rolling a one also lets a token enter play.
+    - Mensch ärgere Dich nicht is a German game from 1914.
+    - Tock is played with playing cards rather than dice.
+    - Kimble is the Finnish version of Trouble.
+
+# a list that runs from one page onto the next
+- name: ludo-list-across-pages
+  pdf: seed_data/ludo.pdf
+  facts:
+    - Coppit is listed among the German-specific variants.
+    - Brändi Dog is listed as a Swiss German variant.
