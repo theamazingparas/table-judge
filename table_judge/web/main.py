@@ -59,7 +59,7 @@ auth.check_config()  # refuse to start without its secrets
 app = FastAPI(title="TableJudge")
 
 
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)  # HEAD: uptime monitors
 async def root() -> RedirectResponse:
     return RedirectResponse(url="/chat/")
 
@@ -145,7 +145,7 @@ async def rulebook_page(request: Request, rulebook_id: int, page_number: int) ->
     return Response(data, media_type=mime_type, headers={"Cache-Control": "private, max-age=86400"})
 
 
-@app.get("/healthz", include_in_schema=False)
+@app.api_route("/healthz", methods=["GET", "HEAD"], include_in_schema=False)
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
 

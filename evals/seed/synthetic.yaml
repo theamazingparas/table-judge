@@ -1,0 +1,61 @@
+# Made by evals/synthesize.py (DeepEval Synthesizer) from 18 rulebook chunks, then read by hand against
+# the rulebook. Kept 12. Dropped 6: two named games that don't exist ("Ludo Royale", "Tokri Quest"), two
+# came from the Ludo article's reference list, and two asked for history or opinion, not a ruling.
+# Fixed: checkers (not in the app, so the reply must say so), the rock choice (no "better" option in the
+# rules), and pages removed where the passage spans two pages.
+
+- name: synthetic-ludo-players
+  steps:
+  - ask: "Quick question for Ludo: how many players can we have if we're not playing in partnerships, and do tokens always move clockwise around the board?"
+    page: 2
+  expected: 1. Two, three or four players, without partnerships, and tokens race clockwise around the board.
+- name: synthetic-chess-jadoube
+  steps:
+  - ask: In chess, if I say "j'adoube" and then nudge a pawn on its square, is that legal according to the official rulebook?
+    page: 7
+  expected: 1. Yes. The player with the move may adjust pieces on their squares if they first say so, for example "j'adoube" (Article 4.2).
+- name: synthetic-chess-quickplay-draw
+  steps:
+  - ask: "Chess question: I've got under 2 minutes left. Can I claim a draw before my flag falls, or do I need to summon the arbiter and stop the clocks?"
+  expected: 1. Yes, with under two minutes left and on the move, you may claim a draw before your flag falls. You summon the arbiter and may stop the clocks, and the arbiter decides (Article 10.2).
+- name: synthetic-chess-scoresheet
+  steps:
+  - ask: "Quick q for Chess rules: can I pre-record my moves on my scoresheet so I can claim a draw under Art. 9.2?"
+  expected: 1. Writing moves in advance is forbidden, except when claiming a draw under Article 9.2 or 9.3, so yes for that claim.
+- name: synthetic-frutokri-icons
+  steps:
+  - ask: "Hey, quick one for Frutokri Bounty: how is the Wild icon different from the +3 and −2 Points icons on the cards? Thanks!"
+    page: 1
+  expected: 1. Wild means any fruit; +3 and −2 add or subtract points when a scoring condition shows them.
+- name: synthetic-checkers-not-available
+  steps:
+  - ask: "Quick question for Checkers: on the 8x8 board with alternating squares, what color is the near-right corner square from White's side?"
+  expected: 1. Says checkers isn't one of its games (it may name the games it has, or mention the chess rule that the right-hand corner square is light). It doesn't answer as if it had a checkers rulebook.
+- name: synthetic-chess-queen-side
+  steps:
+  - ask: "Quick question for chess: on White's first rank, reading left to right, is the queen to the left or right of the king?"
+  expected: 1. Left. White's first rank reads rook, knight, bishop, queen, king, bishop, knight, rook.
+- name: synthetic-frutokri-bounty-vs-empty
+  steps:
+  - ask: "Quick question for Frutokri: at the end of the game, what's the point difference between one claimed Bounty and two empty tokris?"
+    page: 2
+  expected: 1. A claimed Bounty is +5 and each empty tokri is −2, so two empty tokris are −4; the difference is 9 points.
+- name: synthetic-chess960-castling
+  steps:
+  - ask: "Quick q for the chess rules bot: in Chess960 does the double-move castling let the king and rook each move in one turn?"
+  expected: 1. Yes. Double-move castling is one move with the king and one with the rook, on one turn (Appendix F).
+- name: synthetic-frutokri-fruits
+  steps:
+  - ask: "Quick q for Frutokri: how many different fruits are on the fruit side of Tokri-Fruit cards?"
+    page: 1
+  expected: 1. Six fruits.
+- name: synthetic-frutokri-banana-blueberry
+  steps:
+  - ask: "Quick q for Frutokri: according to the appendix figure on page 2, how many tokri points does a banana-blueberry pair get?"
+    page: 2
+  expected: 1. 5 points.
+- name: synthetic-frutokri-throw-or-discard
+  steps:
+  - ask: "Quick question for Frutokri: is Throw Rock better than Discard Rock when my tokri is nearly full, and how does each one change my points?"
+    page: 2
+  expected: 1. The rules don't say which is better. Throwing puts the rocks into other players' tokris, where each takes one of a tokri's three spaces; discarding puts them in your own discard pile, at −1 point each at the end.

@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents working in this repository.
 
-- Update README.md with any startup related instructions
+- Update README.md with startup instructions, and docs/ with feature or deployment changes
 - Add any environment variable needed to run the application to .env.example with description. Also, for ease of use - always add new keys to .env as well.
 
 ## Coding practices
@@ -60,7 +60,7 @@ uv run python scripts/setup_db.py         # create or update tables (without Doc
 uv run uvicorn table_judge.web.main:app --reload   # run without Docker
 ```
 
-Deploy: the `render.yaml` Blueprint on Render. The Dockerfile's command runs setup, then uvicorn. Production uses Supabase; see the README.
+Deploy: the `render.yaml` Blueprint on Render. The Dockerfile's command runs setup, then uvicorn. Production uses Supabase; see docs/production.md.
 
 ## Conventions
 - **Permissions come from `ChatContext` and the database, never from chat text.** Tools refuse by raising `ToolException` with a message the agent can pass on.

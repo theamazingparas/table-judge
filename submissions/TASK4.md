@@ -50,10 +50,11 @@ Every question a player asks is recorded in LangSmith, so we can see step by ste
 
 ## 4. Agent-ready repo
 
-- **README.md:** gets a person running in under 10 minutes. You set `OPENAI_API_KEY` in `.env` and run `docker compose up --build`. That starts the app, a local Postgres with pgvector and local Storage, and adds Ludo. The README also covers:
-  - production on Supabase and Render;
-  - tests and evals;
-  - every feature.
+- **README.md:** gets a person running in under 10 minutes. You set `OPENAI_API_KEY` in `.env` and run `docker compose up --build`. That starts the app, a local Postgres with pgvector and local Storage, and adds Ludo. It links to the rest:
+  - [docs/production.md](../docs/production.md): production on Supabase and Render, tracing and monitoring;
+  - [docs/features.md](../docs/features.md): every feature;
+  - [docs/data-model.md](../docs/data-model.md): the tables;
+  - [evals/README.md](../evals/README.md): running and writing evals.
 - **[AGENTS.md](../AGENTS.md):**
   - **Architecture:** the package layout, the one-way import rule, a module map and one question's path.
   - **Commands:** run, test, eval, set up and deploy.

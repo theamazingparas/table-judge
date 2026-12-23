@@ -15,7 +15,7 @@ from table_judge.agent.context import ChatContext
 from table_judge.agent.prompts import SYSTEM_PROMPT
 from table_judge.agent.tools import clarifications, where_to_buy
 from table_judge.agent.tools import variants as variant_tools
-from table_judge.agent.tools.rulebooks import list_games, search_rulebook
+from table_judge.agent.tools.rulebooks import GameList, list_games, search_rulebook
 from table_judge.core import chat_history
 from table_judge.core.config import (
     DEFAULT_BASE_URL,
@@ -42,7 +42,7 @@ def build_agent():
     )
 
     tools = [list_games, search_rulebook, *variant_tools.TOOLS, *clarifications.TOOLS]
-    middleware = [variant_tools.ActiveVariant(), clarifications.Clarifying()]
+    middleware = [GameList(), variant_tools.ActiveVariant(), clarifications.Clarifying()]
     if where_to_buy.available():
         tools.append(where_to_buy.buying_tool())
         middleware.append(where_to_buy.BuyingLinks())

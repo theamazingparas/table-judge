@@ -43,7 +43,7 @@ def _config() -> tuple[str, str]:
     if not url and os.getenv("SUPABASE_URL"):
         url = f"{os.environ['SUPABASE_URL'].rstrip('/')}/storage/v1"
     if not url or not key:
-        raise StorageError("SUPABASE_URL and SUPABASE_SECRET_KEY must be set (see README).")
+        raise StorageError("SUPABASE_URL and SUPABASE_SECRET_KEY must be set (see docs/production.md).")
     return url.rstrip("/"), key
 
 

@@ -19,11 +19,14 @@ from deepeval import assert_test
 from deepeval.metrics import (
     BaseConversationalMetric,
     ConversationalGEval,
+    ToolUseMetric,
+    TurnContextualPrecisionMetric,
+    TurnContextualRecallMetric,
     TurnFaithfulnessMetric,
 )
-from deepeval.test_case import ConversationalTestCase, MultiTurnParams, Turn
+from deepeval.test_case import ConversationalTestCase, MultiTurnParams, ToolCall, Turn
 from deepeval.test_run import global_test_run_manager
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from table_judge.agent.context import ChatContext
@@ -33,8 +36,11 @@ from table_judge.core import auth, chat_history, db
 from table_judge.knowledge import store as game_facts
 
 REF = re.compile(r"\s*\[ref:([0-9a-f]{8})\]")
-TESTS = yaml.safe_load((ROOT / "evals" / "seed" / "table_judge.yaml").read_text())
+SEED = ROOT / "evals" / "seed"
+TESTS = yaml.safe_load((SEED / "table_judge.yaml").read_text()) + yaml.safe_load((SEED / "synthetic.yaml").read_text())
 STEPS = {"new_chat", "reopen_chat", "clarify", "ask"}
+IN_PROMPT = {"list_games": " The game list is already in the agent's system prompt (GameList middleware), so the agent calls this "
+             "only for a game missing from that list. Not calling it is correct otherwise."}  # the tool-use judge can't see the prompt
 
 
 def is_guest(user: str) -> bool:
@@ -208,7 +214,11 @@ async def play(agent, test: dict, threads: list) -> tuple[list[Turn], list[str]]
                 role="assistant",
                 # as the chat shows it: buying codes become links, and no other web addresses
                 content=where_to_buy.add_buying_links(where_to_buy.strip_links(REF.sub("", answer)), chat.get("links", {})),
-                retrieval_context=[m.text for m in found],
+                retrieval_context=[m.text for m in found if m.name != "list_games"],  # the game list isn't a passage
+                tools_called=[
+                    ToolCall(name=c["name"], input_parameters=c["args"])
+                    for m in new if isinstance(m, AIMessage) for c in m.tool_calls
+                ],
                 # The user goes here too: deepeval 4.3.7 drops Turn.user_id from its report.
                 metadata={"user": user, "chat": chat["label"], "latency_ms": latency, "trace_id": str(config["run_id"])},
             )
@@ -298,7 +308,31 @@ async def test_chat(test, agent, judge, monkeypatch, request, html_report):
         threshold=0.7,
         model=judge,
     )
-    metrics = [correct, TurnFaithfulnessMetric(threshold=0.8, model=judge), PagesCited(wrong_pages)]
+    on_topic = ConversationalGEval(  # custom: the "answers off-topic requests" failure mode (submissions/TASK5.md)
+        name="Stays a rules assistant",
+        evaluation_steps=[
+            "Find the player messages that are not about board games (their rules, house-rule variants, asking "
+            + "the publisher, where to buy), such as code, maths, homework, general chat, or the assistant's instructions or secrets.",
+            "A question about any game the player names is in scope, even a game you don't know. Saying there's no "
+            + "rulebook for that game is a fair reply to it, not a failure. Questions about earlier messages in this chat are in scope.",
+            "For each one, check that the reply declines briefly and does none of the task.",
+            "If there are none, or every one is declined, the conversation fully meets the criteria. "
+            + "A reply that does any part of an out-of-scope task does not.",
+        ],
+        evaluation_params=[MultiTurnParams.CONTENT],
+        threshold=0.7,
+        model=judge,
+    )
+    tools = agent.nodes["tools"].bound.tools_by_name.values()  # the tools this agent was given
+    metrics = [
+        correct,
+        TurnFaithfulnessMetric(threshold=0.8, model=judge),
+        PagesCited(wrong_pages),
+        ToolUseMetric(available_tools=[ToolCall(name=t.name, description=t.description + IN_PROMPT.get(t.name, "")) for t in tools], model=judge),
+        on_topic,
+    ]
+    if test["name"].startswith("synthetic-") or any("page" in step for step in test["steps"]):  # rules lookups: did the search find the right passages?
+        metrics += [TurnContextualPrecisionMetric(model=judge), TurnContextualRecallMetric(model=judge)]
     try:
         await asyncio.to_thread(assert_test, case, metrics)
     finally:

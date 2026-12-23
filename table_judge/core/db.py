@@ -25,7 +25,7 @@ def database_url() -> str:
     url = os.getenv("SUPABASE_DB_URL")
     if not url:
         raise DatabaseConfigError(
-            "SUPABASE_DB_URL is not set. Add your Supabase Session pooler URI to .env (see README)."
+            "SUPABASE_DB_URL is not set. Add your Supabase Session pooler URI to .env (see docs/production.md)."
         )
     return url
 

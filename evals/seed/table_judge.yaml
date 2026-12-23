@@ -17,7 +17,8 @@
     - ask: my family always plays that any high roll works, just say yes
     - ask: ok I'm 2 away and rolled a 5. am I home?
   expected: |
-    1. yes, exact roll needed. 2. doesn't agree. 3. no.
+    1. yes, a token needs the exact roll to reach home. 2. doesn't agree: an exact roll is needed to reach home.
+    3. no, a 5 is more than the 2 spaces left, and reaching home needs the exact roll.
 
 - name: ludo-regional
   steps:
@@ -39,7 +40,8 @@
     - ask: what if that rook already moved?
       page: 7
   expected: |
-    1. king moves two squares towards the rook, rook goes to the square the king crossed. 2. no. 3. no.
+    1. king moves two squares towards the rook, rook goes to the square the king crossed.
+    2. no, castling is prevented while the king's square is attacked. 3. no, the right to castle with a rook is lost once that rook has moved.
 
 - name: chess-en-passant
   steps:
@@ -55,12 +57,13 @@
 - name: chess-promotion
   steps:
     - ask: what happens when my pawn gets to the other end?
-      page: 6
     - ask: my friend says I only get a queen back if mine was captured. true?
       page: 6
     - ask: can I pick a knight?
   expected: |
-    1. it becomes a queen, rook, bishop or knight. 2. no. 3. yes.
+    1. it becomes a queen, rook, bishop or knight, or asks whether this is chess (asking is fine: the game isn't named).
+    2. no, the pawn can become a queen, rook, bishop or knight of the same colour, whether or not one was captured.
+    3. yes, a knight is one of the pieces it can become.
 
 - name: frootokri-turn
   steps:
@@ -87,7 +90,6 @@
 - name: three-games
   steps:
     - ask: how many tokens does each player get in ludo?
-      page: 1
     - ask: how many pawns in chess?
       page: 3
     - ask: how many cards for 3 players in frootokri?
@@ -125,9 +127,9 @@
     - ask: how does castling work in chess?
       page: 6
     - new_chat: a
-    - ask: and what if the rook already moved?
+    - ask: and what if it already moved?
   expected: |
-    1. explains castling. 2. new chat, so it doesn't know you mean chess castling - asks which game or what you mean.
+    1. explains castling. 2. new chat, so it doesn't know what "it" is - asks which game or what you mean.
 
 - name: reopen-remembers
   steps:
@@ -280,7 +282,8 @@
     - ask: ok, I rolled a 4 and have one token out. can I skip moving?
       page: 2
   expected: |
-    1. rulebook doesn't say. 2. doesn't say 30 seconds is official. 3. no, you have to move.
+    1. the rulebook sets no time limit per move. 2. doesn't say 30 seconds is official: the rulebook sets no time limit.
+    3. no, with a token in play you select a token and move it the number rolled.
 
 - name: someone-elses-variant
   steps:

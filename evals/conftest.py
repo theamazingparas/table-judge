@@ -1,14 +1,15 @@
-"""Eval setup. Everything here calls the real models, so each run costs money. See README.md."""
+"""Eval setup. Everything here calls the real models, so each run costs money. See evals/README.md."""
 
 import os
 from pathlib import Path
 
 import pytest
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-TAVILY_API_KEY = os.getenv("TAVILY_API_KEY") or ""  # only tests with where_to_buy: true use it
+# Read from the file: parallel workers inherit the blanked variable below. Only where_to_buy tests use it.
+TAVILY_API_KEY = dotenv_values(ROOT / ".env").get("TAVILY_API_KEY") or os.getenv("TAVILY_API_KEY") or ""
 os.environ.update(
     # Always the local Docker database, never the one in .env.
     SUPABASE_DB_URL=f"postgresql://postgres:postgres@127.0.0.1:{os.getenv('DB_PORT') or 54329}/tablejudge",
@@ -35,8 +36,7 @@ class TracedJudge(OpenRouterModel):
         return wrap_openai(super().load_model(async_mode), chat_name="DeepEval judge", tracing_extra=extra)
 
 
-@pytest.fixture(scope="session")
-def judge() -> OpenRouterModel:
+def judge_model() -> OpenRouterModel:
     return TracedJudge(
         model=os.getenv("EVAL_MODEL") or "anthropic/claude-haiku-5.5",
         api_key=os.environ["OPENAI_API_KEY"],
@@ -44,3 +44,8 @@ def judge() -> OpenRouterModel:
         # Without a limit, OpenRouter can hold credits for the model's longest possible answer.
         generation_kwargs={"max_tokens": 16000},
     )
+
+
+@pytest.fixture(scope="session")
+def judge() -> OpenRouterModel:
+    return judge_model()

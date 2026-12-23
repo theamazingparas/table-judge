@@ -100,6 +100,10 @@ create table if not exists public.rulebook_chunks (
   unique (rulebook_id, chunk_index)
 );
 create index if not exists rulebook_chunks_game_id_idx on public.rulebook_chunks (game_id);
+-- Keyword half of hybrid search (search.py): words of each chunk, stemmed, with its heading.
+alter table public.rulebook_chunks add column if not exists search_text tsvector
+  generated always as (to_tsvector('english', coalesce(heading, '') || ' ' || content)) stored;
+create index if not exists rulebook_chunks_search_text_idx on public.rulebook_chunks using gin (search_text);
 
 -- chunk_embeddings: one vector per chunk and embedding model. The size is fixed at 1536
 -- (text-embedding-3-small); a model with a different size needs this column changed.

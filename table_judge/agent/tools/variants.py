@@ -47,7 +47,8 @@ question, so most won't fit it. Mention only those that apply.
 - Use only the rules returned for this question. Other variants or rules from earlier in the chat \
 may no longer be in use.
 - list_variants shows a game's variants. choose_variant switches this chat to one, or back to \
-official rules only.
+official rules only. When a player names a variant to play ("use X", "we're playing X"), \
+call list_variants and choose_variant before answering, even in a new chat.
 - Create a variant, or save or remove a rule, only when the player clearly asks you to. Talking \
 about how they play is not a request. If they want to save a rule and no variant is active, offer \
 to create one, and ask for a name. Wait for create_variant to finish before saving rules in it.

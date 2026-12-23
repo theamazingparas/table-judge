@@ -20,8 +20,3 @@
     display: none;
   }
 }
-
-/* Thumbs up/down, which Chainlit adds once chats are saved. We don't use feedback. */
-button:has(> svg):is([class*="positive-feedback"], [class*="negative-feedback"]) {
-  display: none;
-}

@@ -86,7 +86,7 @@ def store() -> AsyncPostgresStore:
 
 
 # One save at a time, so that two at the same moment can't pass a limit or take the same name.
-# This works because the app runs as one process (see README).
+# This works because the app runs as one process (see docs/production.md).
 _locks: WeakValueDictionary = WeakValueDictionary()
 
 

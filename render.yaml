@@ -1,4 +1,4 @@
-# Render Blueprint: in Render, New -> Blueprint, then pick this repo (see README, "Deploy on Render").
+# Render Blueprint: in Render, New -> Blueprint, then pick this repo (see docs/production.md, "Deploy on Render").
 # Settings are described in .env.example. Render asks for each "sync: false" value when the
 # Blueprint is created; change them later under the service's Environment tab.
 services:
